@@ -71,7 +71,7 @@
                     </div>
 
                     <div class="row mb-4 bg-light p-3 rounded">
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <label class="form-label fw-semibold">Watch Status</label>
                             <select name="watch_status" class="form-select border-secondary">
                                 <option value="Done">Done</option>
@@ -79,10 +79,29 @@
                                 <option value="Pending">Pending</option>
                             </select>
                         </div>
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Remark (Link)</label>
-                            <input type="url" name="remark_link" class="form-control" placeholder="https://...">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Your Rating</label>
+                            <div class="rating-wrapper">
+                                <div class="star-rating" id="starRating">
+                                    @for($i = 1; $i <= 10; $i++)
+                                        <span class="star {{ $i <= (old('rating', 0)) ? 'active' : '' }}" data-value="{{ $i }}" onclick="setRating({{ $i }})">
+                                            <i class="bi bi-star-fill"></i>
+                                        </span>
+                                    @endfor
+                                </div>
+                                <input type="hidden" name="rating" id="ratingInput" value="{{ old('rating', '') }}">
+                                <small class="text-muted" id="ratingText">Click to rate (1-10)</small>
+                            </div>
                         </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Watch Date</label>
+                            <input type="date" name="watched_date" class="form-control" value="{{ old('watched_date') }}">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Remark (Link)</label>
+                        <input type="url" name="remark_link" class="form-control" placeholder="https://...">
                     </div>
 
                     <div class="d-flex gap-2 mt-4">
@@ -148,5 +167,41 @@
                 statusText.className = 'text-danger mt-1 fw-bold';
             });
     }
+
+    function setRating(value) {
+        document.getElementById('ratingInput').value = value;
+        document.getElementById('ratingText').innerText = 'Your rating: ' + value + '/10';
+        
+        const stars = document.querySelectorAll('.star-rating .star');
+        stars.forEach((star, index) => {
+            if (index < value) {
+                star.classList.add('active');
+            } else {
+                star.classList.remove('active');
+            }
+        });
+    }
 </script>
+
+<style>
+    .star-rating {
+        display: flex;
+        gap: 2px;
+        cursor: pointer;
+    }
+    .star-rating .star {
+        font-size: 1.2rem;
+        color: #dee2e6;
+        transition: color 0.2s;
+    }
+    .star-rating .star.active {
+        color: #ffc107;
+    }
+    .star-rating .star:hover {
+        color: #ffc107;
+    }
+    .rating-wrapper {
+        padding: 8px 0;
+    }
+</style>
 @endsection
